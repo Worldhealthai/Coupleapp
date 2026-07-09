@@ -4,14 +4,25 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, MapPin } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { CoupleAvatar } from "@/components/CoupleAvatar";
 import { useApp } from "@/lib/store";
 import { ALL_INTERESTS, VIBES } from "@/lib/data";
 import type { VibeType } from "@/lib/types";
 import { clsx } from "@/lib/clsx";
 
-const EMOJIS = ["💞", "🥂", "🔥", "🌮", "🎲", "🏔️", "🎨", "🍷", "💃", "✈️", "🎾", "🎤"];
+const THEMES = [
+  { key: "bg-portrait-rose", label: "Rose" },
+  { key: "bg-portrait-ember", label: "Ember" },
+  { key: "bg-portrait-dusk", label: "Dusk" },
+  { key: "bg-portrait-clay", label: "Clay" },
+  { key: "bg-portrait-sage", label: "Sage" },
+  { key: "bg-portrait-slate", label: "Slate" },
+  { key: "bg-portrait-bronze", label: "Bronze" },
+  { key: "bg-portrait-indigo", label: "Indigo" },
+];
+
 const STEPS = ["Names", "Vibe", "Interests", "Location", "Ready"];
 
 export default function Onboarding() {
@@ -21,7 +32,7 @@ export default function Onboarding() {
 
   const [a, setA] = useState(profile.partnerA);
   const [b, setB] = useState(profile.partnerB);
-  const [emoji, setEmoji] = useState(profile.emoji || "💞");
+  const [theme, setTheme] = useState(profile.theme || "bg-portrait-rose");
   const [vibe, setVibe] = useState<VibeType | null>(profile.vibe);
   const [interests, setInterests] = useState<string[]>(profile.interests);
   const [city, setCity] = useState(profile.city || "Austin, TX");
@@ -45,7 +56,7 @@ export default function Onboarding() {
     updateProfile({
       partnerA: a.trim(),
       partnerB: b.trim(),
-      emoji,
+      theme,
       vibe,
       interests,
       city: city.trim(),
@@ -65,9 +76,8 @@ export default function Onboarding() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-lg flex-col px-5 pb-28">
-      <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blush-500/20 blur-[110px]" />
+      <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-blush-500/15 blur-[120px]" />
 
-      {/* header + progress */}
       <div className="relative z-10 flex items-center justify-between py-6">
         <button
           onClick={back}
@@ -95,10 +105,10 @@ export default function Onboarding() {
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={{ opacity: 0, x: 24 }}
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.22 }}
           >
             {step === 0 && (
               <StepShell
@@ -116,9 +126,6 @@ export default function Onboarding() {
                       className="input"
                     />
                   </Field>
-                  <div className="flex items-center justify-center">
-                    <span className="text-2xl">💞</span>
-                  </div>
                   <Field label="Partner two">
                     <input
                       value={b}
@@ -129,20 +136,26 @@ export default function Onboarding() {
                   </Field>
 
                   <div className="pt-2">
-                    <p className="label mb-3">Pick your duo emoji</p>
-                    <div className="grid grid-cols-6 gap-2">
-                      {EMOJIS.map((e) => (
+                    <p className="label mb-3">Pick your card look</p>
+                    <div className="grid grid-cols-4 gap-2.5">
+                      {THEMES.map((t) => (
                         <button
-                          key={e}
-                          onClick={() => setEmoji(e)}
+                          key={t.key}
+                          onClick={() => setTheme(t.key)}
                           className={clsx(
-                            "flex h-12 items-center justify-center rounded-2xl border text-2xl transition-all",
-                            emoji === e
-                              ? "border-transparent bg-clink-gradient shadow-glow-soft"
-                              : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08]"
+                            "clink-portrait relative aspect-square overflow-hidden rounded-2xl transition-all",
+                            t.key,
+                            theme === t.key
+                              ? "ring-2 ring-cream ring-offset-2 ring-offset-ink"
+                              : "opacity-80 hover:opacity-100"
                           )}
+                          aria-label={t.label}
                         >
-                          {e}
+                          {theme === t.key && (
+                            <span className="absolute inset-0 z-10 flex items-center justify-center">
+                              <Check className="h-5 w-5 text-white drop-shadow" />
+                            </span>
+                          )}
                         </button>
                       ))}
                     </div>
@@ -155,7 +168,7 @@ export default function Onboarding() {
               <StepShell
                 kicker="Your energy"
                 title="What's your vibe?"
-                sub="Pick the one that fits you two best. You can always change it."
+                sub="Pick the one that fits you two best. You can change it later."
               >
                 <div className="grid grid-cols-2 gap-3">
                   {VIBES.map((v) => {
@@ -165,31 +178,27 @@ export default function Onboarding() {
                         key={v.type}
                         onClick={() => setVibe(v.type)}
                         className={clsx(
-                          "relative overflow-hidden rounded-3xl border p-4 text-left transition-all",
+                          "clink-portrait relative overflow-hidden rounded-3xl border p-4 text-left transition-all",
                           active
-                            ? "border-transparent shadow-glow-soft"
+                            ? `${v.gradient} border-transparent shadow-glow-soft`
                             : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
                         )}
                       >
+                        <div className="relative z-10">
+                          <p className="font-display text-lg font-semibold leading-tight">
+                            {v.type}
+                          </p>
+                          <p
+                            className={clsx(
+                              "mt-1 text-xs",
+                              active ? "text-white/85" : "text-cream/55"
+                            )}
+                          >
+                            {v.blurb}
+                          </p>
+                        </div>
                         {active && (
-                          <div
-                            className={`absolute inset-0 -z-10 bg-gradient-to-br ${v.gradient} opacity-90`}
-                          />
-                        )}
-                        <div className="text-3xl">{v.emoji}</div>
-                        <p className="mt-2 font-display text-lg font-semibold leading-tight">
-                          {v.type}
-                        </p>
-                        <p
-                          className={clsx(
-                            "mt-1 text-xs",
-                            active ? "text-white/90" : "text-cream/55"
-                          )}
-                        >
-                          {v.blurb}
-                        </p>
-                        {active && (
-                          <span className="absolute right-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
+                          <span className="absolute right-3 top-3 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/25">
                             <Check className="h-4 w-4 text-white" />
                           </span>
                         )}
@@ -204,7 +213,7 @@ export default function Onboarding() {
               <StepShell
                 kicker="The fun part"
                 title="What do you love doing?"
-                sub={`Choose at least 3. (${interests.length} selected)`}
+                sub={`Choose at least 3 — ${interests.length} selected.`}
               >
                 <div className="flex flex-wrap gap-2">
                   {ALL_INTERESTS.map((i) => (
@@ -287,36 +296,32 @@ export default function Onboarding() {
                 title={`${a} & ${b}, welcome to Clink`}
                 sub="Here's how other couples will see you."
               >
-                <div className="glass-strong rounded-4xl p-5">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-clink-gradient text-3xl shadow-glow-soft">
-                      {emoji}
+                <div className="glass-strong overflow-hidden rounded-4xl p-3">
+                  <CoupleAvatar
+                    gradient={theme}
+                    partnerA={a || "You"}
+                    partnerB={b || "Two"}
+                    variant="stack"
+                    rounded="rounded-3xl"
+                    className="h-52 w-full"
+                  />
+                  <div className="px-2 pb-1 pt-4">
+                    <p className="text-sm text-cream/60">
+                      {city}
+                      {vibe ? ` · ${vibe}` : ""} · {years}{" "}
+                      {years === 1 ? "yr" : "yrs"} together
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {interests.slice(0, 6).map((i) => (
+                        <span key={i} className="chip text-xs">
+                          {i}
+                        </span>
+                      ))}
                     </div>
-                    <div>
-                      <p className="font-display text-xl font-semibold">
-                        {a} & {b}
-                      </p>
-                      <p className="text-sm text-cream/60">
-                        {city} · {years} {years === 1 ? "yr" : "yrs"} together
-                      </p>
-                    </div>
-                  </div>
-                  {vibe && (
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-sm">
-                      <Sparkles className="h-4 w-4 text-gold-300" />
-                      {vibe}
-                    </div>
-                  )}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {interests.slice(0, 6).map((i) => (
-                      <span key={i} className="chip text-xs">
-                        {i}
-                      </span>
-                    ))}
                   </div>
                 </div>
                 <p className="mt-6 text-center text-sm text-cream/50">
-                  Tap below and we'll find your first matches. 🥂
+                  Tap below and we'll find your first matches.
                 </p>
               </StepShell>
             )}
@@ -324,7 +329,6 @@ export default function Onboarding() {
         </AnimatePresence>
       </div>
 
-      {/* sticky footer CTA */}
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-ink via-ink/95 to-transparent px-5 pb-6 pt-8">
         <div className="mx-auto max-w-lg">
           <button
@@ -354,15 +358,15 @@ export default function Onboarding() {
           background: rgba(255, 255, 255, 0.04);
           padding: 0.95rem 1.1rem;
           font-size: 1.05rem;
-          color: #fff3f6;
+          color: #fbeef2;
           outline: none;
           transition: border-color 0.2s, background 0.2s;
         }
         .input::placeholder {
-          color: rgba(201, 169, 190, 0.5);
+          color: rgba(183, 154, 172, 0.55);
         }
         .input:focus {
-          border-color: rgba(255, 45, 116, 0.6);
+          border-color: rgba(245, 57, 106, 0.6);
           background: rgba(255, 255, 255, 0.06);
         }
         .range {
@@ -371,8 +375,8 @@ export default function Onboarding() {
           border-radius: 999px;
           background: linear-gradient(
             90deg,
-            #ff2d74,
-            #ff9e5e var(--pct, 40%),
+            #f5396a,
+            #ff9463 var(--pct, 40%),
             rgba(255, 255, 255, 0.1) var(--pct, 40%)
           );
           -webkit-appearance: none;
@@ -386,7 +390,7 @@ export default function Onboarding() {
           width: 22px;
           border-radius: 999px;
           background: #fff;
-          box-shadow: 0 4px 14px rgba(255, 45, 116, 0.6);
+          box-shadow: 0 4px 14px rgba(245, 57, 106, 0.55);
           cursor: pointer;
         }
         .range::-moz-range-thumb {
@@ -395,7 +399,7 @@ export default function Onboarding() {
           border: none;
           border-radius: 999px;
           background: #fff;
-          box-shadow: 0 4px 14px rgba(255, 45, 116, 0.6);
+          box-shadow: 0 4px 14px rgba(245, 57, 106, 0.55);
           cursor: pointer;
         }
       `}</style>

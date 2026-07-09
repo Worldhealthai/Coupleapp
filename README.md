@@ -45,17 +45,34 @@ persists in `localStorage`) covering the whole core loop:
 
 ## 🎨 Design language
 
-Sexy but playful:
+Premium, sexy, restrained — tuned to sit next to Tinder / Bumble / Hinge:
 
-- Moody deep-plum canvas with a hot-pink → coral **"Clink" gradient** and
-  champagne-gold accents.
+- Near-black plum canvas with a warm rose→coral **"Clink" gradient** and
+  champagne-gold accents. A custom two-ring brand mark (two people joining)
+  instead of stock emoji.
 - **Fraunces** serif display (romantic, editorial) paired with **Plus Jakarta
   Sans** (clean, modern). Fonts load via `<link>` with graceful serif/system
   fallbacks so the build never depends on a font CDN.
-- Playful micro-interactions everywhere (Framer Motion): floating cards, spring
-  transitions, swipe physics, confetti.
-- Self-contained gradient "photos" (emoji + gradient tiles) — no external image
-  hosting, fully offline-capable, and privacy-friendly for a prototype.
+- Couple "photos" are sophisticated **muted duotone portraits** with an elegant
+  serif name/initial monogram and fine grain — no external images (privacy-
+  friendly, offline-capable) and no oversized emoji.
+- Iconography is a single lucide set; decorative emoji were deliberately
+  stripped out so it reads as a real product.
+- Micro-interactions via Framer Motion: swipe physics, spring transitions,
+  match confetti.
+
+## 📲 Installable (PWA)
+
+Clink ships as an installable Progressive Web App — the closest thing to a
+native build for previewing on a phone:
+
+- `manifest.webmanifest` + generated maskable/any icons + Apple touch icon
+- A service worker (`public/sw.js`) for installability and an offline shell
+- An in-app **"Add to home screen"** card that shows a real install button on
+  Android/Chrome and Share → Add to Home Screen guidance on iOS Safari
+
+Open the deployed URL on your phone and add it to your home screen — it opens
+full-screen with no browser chrome.
 
 ## 🛠 Tech stack
 
@@ -64,6 +81,7 @@ Sexy but playful:
 - **Framer Motion** for animation & gesture (the swipe deck)
 - **Zustand** (+ `persist`) for state that survives refreshes via `localStorage`
 - **lucide-react** for icons
+- **PWA**: web manifest + service worker (installable, offline shell)
 
 ## 🚀 Getting started
 

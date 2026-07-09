@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Send, Sparkles, BadgeCheck } from "lucide-react";
+import { ArrowLeft, Send, Sparkles, BadgeCheck, MessageCircleHeart } from "lucide-react";
 import Link from "next/link";
 import { COUPLES, ICEBREAKERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
@@ -24,14 +24,16 @@ export default function Matches() {
         <h1 className="font-display text-3xl font-semibold">Your matches</h1>
         <p className="text-sm text-cream/55">
           {matches.length} {matches.length === 1 ? "couple wants" : "couples want"}{" "}
-          to hang. Break the ice. 🧊
+          to hang. Say hello.
         </p>
       </header>
 
       {matches.length === 0 ? (
-        <div className="glass mt-8 rounded-4xl p-8 text-center">
-          <div className="text-5xl">💔</div>
-          <p className="mt-3 font-display text-xl font-semibold">
+        <div className="mt-8 rounded-4xl border border-white/10 bg-ink-card p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.05]">
+            <MessageCircleHeart className="h-7 w-7 text-cream/60" />
+          </div>
+          <p className="mt-4 font-display text-xl font-semibold">
             No matches yet
           </p>
           <p className="mt-1 text-sm text-cream/60">
@@ -49,20 +51,19 @@ export default function Matches() {
             return (
               <motion.button
                 key={c.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
+                transition={{ delay: i * 0.04 }}
                 onClick={() => setOpenId(c.id)}
-                className="glass flex w-full items-center gap-4 rounded-3xl p-3 text-left transition-colors hover:bg-white/[0.07]"
+                className="flex w-full items-center gap-4 rounded-3xl border border-white/10 bg-ink-card p-3 text-left transition-colors hover:bg-white/[0.05]"
               >
                 <CoupleAvatar
                   gradient={c.gradient}
-                  emoji={c.emoji}
                   partnerA={c.partnerA}
                   partnerB={c.partnerB}
+                  variant="initials"
                   className="h-16 w-16 shrink-0"
                   rounded="rounded-2xl"
-                  showInitials={false}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
@@ -76,7 +77,7 @@ export default function Matches() {
                   <p className="truncate text-sm text-cream/55">
                     {last
                       ? `${last.from === "us" ? "You: " : ""}${last.text}`
-                      : "Say hi and break the ice →"}
+                      : "Say hi and break the ice"}
                   </p>
                 </div>
                 {!last && (
@@ -109,15 +110,23 @@ function ChatPanel({
   onClose: () => void;
 }) {
   const couple = COUPLES.find((c) => c.id === coupleId)!;
-  const { chats, sendMessage, profile } = useApp();
+  const { chats, sendMessage } = useApp();
   const thread = chats[coupleId] ?? [];
   const [text, setText] = useState("");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const send = (msg: string) => {
-    const t = msg.trim();
+  const send = () => {
+    const t = text.trim();
     if (!t) return;
     sendMessage(coupleId, t);
     setText("");
+    inputRef.current?.focus();
+  };
+
+  // Icebreakers DON'T send — they prefill the box so you can edit, then send.
+  const useIcebreaker = (ib: string) => {
+    setText(ib);
+    inputRef.current?.focus();
   };
 
   return (
@@ -128,7 +137,6 @@ function ChatPanel({
       transition={{ type: "spring", stiffness: 300, damping: 32 }}
       className="fixed inset-0 z-50 mx-auto flex max-w-md flex-col bg-ink"
     >
-      {/* chat header */}
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
         <button
           onClick={onClose}
@@ -139,29 +147,27 @@ function ChatPanel({
         </button>
         <CoupleAvatar
           gradient={couple.gradient}
-          emoji={couple.emoji}
           partnerA={couple.partnerA}
           partnerB={couple.partnerB}
+          variant="initials"
           className="h-11 w-11"
           rounded="rounded-xl"
-          showInitials={false}
         />
         <div>
           <p className="font-display text-lg font-semibold leading-none">
             {couple.partnerA} & {couple.partnerB}
           </p>
-          <p className="text-xs text-cream/50">{couple.city}</p>
+          <p className="mt-1 text-xs text-cream/50">{couple.city}</p>
         </div>
       </div>
 
-      {/* messages */}
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5">
         <div className="mx-auto w-fit rounded-full bg-white/[0.05] px-3 py-1 text-xs text-cream/50">
-          You matched with {couple.partnerA} & {couple.partnerB} 🥂
+          You matched with {couple.partnerA} & {couple.partnerB}
         </div>
         {thread.length === 0 && (
           <p className="pt-8 text-center text-sm text-cream/40">
-            No messages yet — try an icebreaker below.
+            No messages yet — tap an icebreaker to start a draft.
           </p>
         )}
         {thread.map((m, i) => (
@@ -179,7 +185,7 @@ function ChatPanel({
                 "max-w-[78%] rounded-3xl px-4 py-2.5 text-sm",
                 m.from === "us"
                   ? "bg-clink-gradient text-white"
-                  : "glass text-cream"
+                  : "border border-white/10 bg-white/[0.05] text-cream"
               )}
             >
               {m.text}
@@ -196,17 +202,17 @@ function ChatPanel({
         ))}
       </div>
 
-      {/* icebreaker suggestions */}
+      {/* icebreaker suggestions — tap to prefill the message box (never auto-send) */}
       <div className="border-t border-white/10 px-4 pt-3">
         <div className="mb-2 flex items-center gap-1.5 text-xs text-gold-300">
           <Sparkles className="h-3.5 w-3.5" />
-          Icebreakers
+          Tap to draft an icebreaker
         </div>
         <div className="no-scrollbar flex gap-2 overflow-x-auto pb-3">
-          {ICEBREAKERS.slice(0, 4).map((ib) => (
+          {ICEBREAKERS.slice(0, 5).map((ib) => (
             <button
               key={ib}
-              onClick={() => send(ib)}
+              onClick={() => useIcebreaker(ib)}
               className="chip shrink-0 whitespace-nowrap text-xs"
             >
               {ib.length > 42 ? ib.slice(0, 40) + "…" : ib}
@@ -215,19 +221,25 @@ function ChatPanel({
         </div>
       </div>
 
-      {/* input */}
-      <div className="flex items-center gap-2 px-4 pb-6 pt-1">
-        <input
+      <div className="flex items-end gap-2 px-4 pb-6 pt-1">
+        <textarea
+          ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send(text)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+          rows={1}
           placeholder={`Message ${couple.partnerA} & ${couple.partnerB}…`}
-          className="flex-1 rounded-full border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-blush-500/60"
+          className="max-h-28 flex-1 resize-none rounded-3xl border border-white/10 bg-white/[0.05] px-4 py-3 text-sm text-cream outline-none placeholder:text-cream/40 focus:border-blush-500/60"
         />
         <button
-          onClick={() => send(text)}
+          onClick={send}
           disabled={!text.trim()}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-clink-gradient text-white shadow-glow transition-transform active:scale-90 disabled:opacity-40"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-clink-gradient text-white shadow-glow transition-transform active:scale-90 disabled:opacity-40 disabled:shadow-none"
           aria-label="Send"
         >
           <Send className="h-5 w-5" />

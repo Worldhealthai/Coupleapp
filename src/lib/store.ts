@@ -13,7 +13,7 @@ export interface CoupleProfile {
   togetherYears: number;
   interests: string[];
   vibe: VibeType | null;
-  emoji: string;
+  theme: string; // portrait gradient utility, e.g. "bg-portrait-rose"
   bio: string;
   verified: boolean;
 }
@@ -58,7 +58,7 @@ const emptyProfile: CoupleProfile = {
   togetherYears: 1,
   interests: [],
   vibe: null,
-  emoji: "💞",
+  theme: "bg-portrait-rose",
   bio: "",
   verified: false,
 };
@@ -158,6 +158,7 @@ export const useApp = create<AppState>()(
     }),
     {
       name: "clink-store",
+      version: 2,
       onRehydrateStorage: () => (state) => {
         state?.setHydrated();
       },
