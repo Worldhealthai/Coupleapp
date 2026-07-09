@@ -8,19 +8,35 @@ import {
   AnimatePresence,
   type PanInfo,
 } from "framer-motion";
-import { Heart, X, MapPin, BadgeCheck, Sparkles, Star, Flame, Clock3 } from "lucide-react";
+import {
+  Heart,
+  X,
+  MapPin,
+  BadgeCheck,
+  Sparkles,
+  Star,
+  Flame,
+  Clock3,
+  RotateCcw,
+  ChevronUp,
+} from "lucide-react";
 import { COUPLES, vibeByType } from "@/lib/data";
 import type { Couple } from "@/lib/types";
 import { useApp } from "@/lib/store";
+import { useToasts } from "@/lib/toast";
 import { CoupleAvatar } from "@/components/CoupleAvatar";
 import { Logo } from "@/components/Logo";
 import { Confetti } from "@/components/Confetti";
 import { ClinkMark } from "@/components/ClinkMark";
+import { Sheet } from "@/components/Sheet";
 import Link from "next/link";
 
 export default function Discover() {
-  const { hydrated, likedIds, passedIds, streak, like, pass } = useApp();
+  const { hydrated, likedIds, passedIds, streak, history, like, pass, undo } =
+    useApp();
+  const pushToast = useToasts((s) => s.push);
   const [matchWith, setMatchWith] = useState<Couple | null>(null);
+  const [detailCouple, setDetailCouple] = useState<Couple | null>(null);
 
   const deck = useMemo(() => {
     const seen = new Set([...likedIds, ...passedIds]);
@@ -30,8 +46,22 @@ export default function Discover() {
   if (!hydrated) return <DeckSkeleton />;
 
   const handleLike = (c: Couple) => {
+    setDetailCouple(null);
     const { matched } = like(c.id);
     if (matched) setMatchWith(c);
+  };
+
+  const handlePass = (c: Couple) => {
+    setDetailCouple(null);
+    pass(c.id);
+  };
+
+  const handleUndo = () => {
+    const last = history[history.length - 1];
+    if (!last) return;
+    const c = COUPLES.find((x) => x.id === last.id);
+    undo();
+    if (c) pushToast(`Brought ${c.partnerA} & ${c.partnerB} back`);
   };
 
   return (
@@ -48,7 +78,7 @@ export default function Discover() {
       <div className="relative mx-auto mt-1 h-[540px] w-full max-w-sm">
         <AnimatePresence>
           {deck.length === 0 ? (
-            <EmptyDeck key="empty" />
+            <EmptyDeck key="empty" canUndo={history.length > 0} onUndo={handleUndo} />
           ) : (
             deck
               .slice(0, 3)
@@ -63,7 +93,8 @@ export default function Discover() {
                     isTop={isTop}
                     depth={depth}
                     onLike={() => handleLike(couple)}
-                    onPass={() => pass(couple.id)}
+                    onPass={() => handlePass(couple)}
+                    onDetail={() => setDetailCouple(couple)}
                   />
                 );
               })
@@ -72,9 +103,17 @@ export default function Discover() {
       </div>
 
       {deck.length > 0 && (
-        <div className="mt-6 flex items-center justify-center gap-5">
+        <div className="mt-6 flex items-center justify-center gap-4">
           <button
-            onClick={() => pass(deck[0].id)}
+            onClick={handleUndo}
+            disabled={history.length === 0}
+            className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-ink-card text-gold-300 shadow-lift transition-transform active:scale-90 disabled:opacity-30"
+            aria-label="Undo last swipe"
+          >
+            <RotateCcw className="h-5 w-5" />
+          </button>
+          <button
+            onClick={() => handlePass(deck[0])}
             className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-ink-card text-cream/70 shadow-lift transition-transform active:scale-90"
             aria-label="Pass"
           >
@@ -97,6 +136,17 @@ export default function Discover() {
         </div>
       )}
 
+      {/* full couple profile sheet */}
+      <Sheet open={!!detailCouple} onClose={() => setDetailCouple(null)}>
+        {detailCouple && (
+          <CoupleDetail
+            couple={detailCouple}
+            onLike={() => handleLike(detailCouple)}
+            onPass={() => handlePass(detailCouple)}
+          />
+        )}
+      </Sheet>
+
       <AnimatePresence>
         {matchWith && (
           <MatchModal couple={matchWith} onClose={() => setMatchWith(null)} />
@@ -112,19 +162,20 @@ function SwipeCard({
   depth,
   onLike,
   onPass,
+  onDetail,
 }: {
   couple: Couple;
   isTop: boolean;
   depth: number;
   onLike: () => void;
   onPass: () => void;
+  onDetail: () => void;
 }) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-220, 0, 220], [-14, 0, 14]);
   const likeOpacity = useTransform(x, [30, 140], [0, 1]);
   const nopeOpacity = useTransform(x, [-140, -30], [1, 0]);
   const [exitX, setExitX] = useState(0);
-  const vibe = vibeByType(couple.vibe);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.x > 120) {
@@ -194,7 +245,7 @@ function SwipeCard({
         )}
 
         {/* info panel */}
-        <div className="relative border-t border-white/5 bg-ink-card px-5 pb-5 pt-4">
+        <div className="relative border-t border-white/5 bg-ink-card px-5 pb-3 pt-4">
           <p className="font-display text-lg font-semibold leading-snug text-cream">
             {couple.tagline}
           </p>
@@ -224,9 +275,89 @@ function SwipeCard({
               </span>
             ))}
           </div>
+
+          <button
+            onClick={onDetail}
+            className="mt-2.5 flex w-full items-center justify-center gap-1 py-1.5 text-xs font-semibold text-cream/45 transition-colors hover:text-cream/70"
+          >
+            <ChevronUp className="h-3.5 w-3.5" />
+            More about {couple.partnerA} & {couple.partnerB}
+          </button>
         </div>
       </div>
     </motion.div>
+  );
+}
+
+function CoupleDetail({
+  couple,
+  onLike,
+  onPass,
+}: {
+  couple: Couple;
+  onLike: () => void;
+  onPass: () => void;
+}) {
+  const vibe = vibeByType(couple.vibe);
+  return (
+    <div className="-mt-8">
+      <CoupleAvatar
+        gradient={couple.gradient}
+        partnerA={couple.partnerA}
+        partnerB={couple.partnerB}
+        variant="stack"
+        rounded="rounded-t-[2rem]"
+        className="h-52 w-full"
+      />
+      <div className="px-5 pt-4">
+        <div className="flex items-center gap-2">
+          <h2 className="font-display text-2xl font-semibold">
+            {couple.partnerA} & {couple.partnerB}
+          </h2>
+          {couple.verified && <BadgeCheck className="h-5 w-5 text-blush-300" />}
+        </div>
+        <p className="mt-0.5 text-sm text-cream/60">{couple.tagline}</p>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-cream/55">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5" />
+            {couple.city} · {couple.distanceKm} km away
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-gold-300" />
+            {vibe.type}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Clock3 className="h-3.5 w-3.5" />
+            {couple.togetherYears} yrs together
+          </span>
+        </div>
+
+        <p className="mt-4 text-[0.95rem] leading-relaxed text-cream/75">
+          {couple.bio}
+        </p>
+
+        <p className="label mb-2 mt-5">Into</p>
+        <div className="flex flex-wrap gap-2">
+          {couple.interests.map((i) => (
+            <span key={i} className="chip text-xs">
+              {i}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-6 flex gap-2.5">
+          <button onClick={onPass} className="btn-ghost flex-1">
+            <X className="h-5 w-5" />
+            Pass
+          </button>
+          <button onClick={onLike} className="btn-primary flex-1">
+            <Heart className="h-5 w-5 fill-current" />
+            Clink
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -290,7 +421,10 @@ function MatchModal({
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
-          <Link href="/matches" className="btn-primary w-full">
+          <Link
+            href={`/matches?open=${couple.id}`}
+            className="btn-primary w-full"
+          >
             Send an icebreaker
           </Link>
           <button onClick={onClose} className="btn-ghost w-full">
@@ -302,7 +436,13 @@ function MatchModal({
   );
 }
 
-function EmptyDeck() {
+function EmptyDeck({
+  canUndo,
+  onUndo,
+}: {
+  canUndo: boolean;
+  onUndo: () => void;
+}) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -322,6 +462,15 @@ function EmptyDeck() {
       <Link href="/matches" className="btn-primary mt-6">
         See your matches
       </Link>
+      {canUndo && (
+        <button
+          onClick={onUndo}
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-300"
+        >
+          <RotateCcw className="h-4 w-4" />
+          Undo last swipe
+        </button>
+      )}
     </motion.div>
   );
 }

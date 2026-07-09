@@ -10,7 +10,7 @@ export interface Vibe {
   type: VibeType;
   emoji: string;
   blurb: string;
-  gradient: string; // tailwind gradient classes
+  gradient: string; // portrait gradient utility
 }
 
 export interface Couple {
@@ -24,8 +24,8 @@ export interface Couple {
   togetherYears: number;
   vibe: VibeType;
   interests: string[];
-  emoji: string; // playful avatar emoji
-  gradient: string; // deterministic photo-gradient
+  emoji: string; // legacy, unused in UI
+  gradient: string; // portrait gradient utility
   verified: boolean;
   matchScore: number; // 0-100 compatibility
 }
@@ -34,11 +34,15 @@ export interface Activity {
   id: string;
   title: string;
   category: string;
-  emoji: string;
+  emoji: string; // legacy, unused in UI
   duration: string;
   vibe: string;
   blurb: string;
-  gradient: string;
+  details: string;
+  perfectFor: string;
+  budget: string; // $, $$, $$$
+  groupSize: string;
+  gradient: string; // portrait gradient utility
 }
 
 export interface Badge {
@@ -46,6 +50,13 @@ export interface Badge {
   name: string;
   emoji: string;
   description: string;
+}
+
+export interface Testimonial {
+  quote: string;
+  names: string;
+  city: string;
+  gradient: string;
 }
 
 export interface Message {

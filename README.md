@@ -27,21 +27,23 @@ persists in `localStorage`) covering the whole core loop:
 
 | Screen | What it does |
 | --- | --- |
-| **Landing** (`/`) | Sexy-but-playful marketing page with the value prop, floating couple cards, and "how it works". |
-| **Onboarding** (`/onboarding`) | A 5-step, low-friction signup: names + duo emoji → vibe → interests → location → a preview of your card. Each step is tiny and fast. |
-| **Discover** (`/discover`) | The heart of the app — a Tinder-style **swipe deck** of nearby couples. Drag or tap to "Clink" (like) or pass. Matching triggers a confetti celebration. |
-| **Matches** (`/matches`) | Your mutual matches with a full chat view and one-tap **icebreaker** prompts. |
-| **Plans** (`/activities`) | Curated **double-date ideas** and a rotating **daily icebreaker**, filterable by category and saveable. |
-| **Us** (`/profile`) | Your couple profile, plus the engagement layer: **streaks, stats, and unlockable badges**. |
+| **Landing** (`/`) | A full marketing site: cinematic hero with a live device mockup, stats band, marquee, how-it-works, feature grid, testimonials, CTA panel, and footer (with `/privacy` and `/terms`). |
+| **Onboarding** (`/onboarding`) | A 5-step, low-friction signup: names + card look → vibe → interests → location → a preview of your card. Each step is tiny and fast. |
+| **Discover** (`/discover`) | The heart of the app — a swipe deck of nearby couples with **undo/rewind**, a tap-through **full profile sheet**, and a confetti match celebration. |
+| **Matches** (`/matches`) | New-match rail + conversations, deep-linkable chats (`?open=`), unread dots, and one-tap **icebreaker drafts** (fill, edit, then send — never auto-send). |
+| **Plans** (`/activities`) | Curated **double-date ideas** — every card opens a full **detail sheet** with duration/group/budget, and an **"Invite a match"** flow that drafts the message into that couple's chat. |
+| **Us** (`/profile`) | Your couple profile, plus the engagement layer: **auto-advancing daily streaks, stats, and unlockable badges**. |
 
 ## 🎯 Engagement mechanics (the "keep coming back" part)
 
 - **Match celebration** — confetti + a "You clinked!" moment on every mutual like.
-- **Daily icebreaker** — a fresh conversation starter each day to drop into chats.
-- **Streaks** — a 🔥 counter that rewards opening the app daily.
+- **Daily icebreaker** — a fresh conversation starter each day; tapping one drafts the message (you edit, you send).
+- **Activity invites** — open any plan → "Invite a match" → a ready-to-edit invite lands in that couple's chat.
+- **Streaks** — a daily-open counter that advances automatically (and unlocks the On Fire badge at 7).
+- **Undo** — rewind your last swipe, Tinder-style.
 - **Badges** — six unlockable achievements (First Clink, Social Butterflies, On Fire…).
 - **Compatibility scores** — every couple shows a % match to drive curiosity.
-- **Activities → plans** — matches are nudged toward real-world double dates.
+- **Toasts & transitions** — in-app feedback and native-feeling tab transitions throughout.
 
 ## 🎨 Design language
 

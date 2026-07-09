@@ -2,13 +2,36 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Clink — where great couples click",
   description:
     "Two couples, one great night. Clink is the playful way for couples to meet other couples and find their double-date crew.",
   applicationName: "Clink",
   manifest: "/manifest.webmanifest",
   keywords: ["couples", "friends", "double date", "social", "meet couples"],
+  openGraph: {
+    title: "Clink — where great couples click",
+    description:
+      "Dating apps helped you find each other. Clink helps you two find another couple to laugh with, travel with, and split the tasting menu with.",
+    url: "/",
+    siteName: "Clink",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Clink — where great couples click" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Clink — where great couples click",
+    description:
+      "The playful way for couples to meet other couples — and turn matches into plans.",
+    images: ["/og.png"],
+  },
   appleWebApp: {
     capable: true,
     title: "Clink",

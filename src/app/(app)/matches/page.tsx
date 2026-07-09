@@ -1,8 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Send, Sparkles, BadgeCheck, MessageCircleHeart } from "lucide-react";
+import {
+  ArrowLeft,
+  Send,
+  Sparkles,
+  BadgeCheck,
+  MessageCircleHeart,
+} from "lucide-react";
 import Link from "next/link";
 import { COUPLES, ICEBREAKERS } from "@/lib/data";
 import { useApp } from "@/lib/store";
@@ -13,9 +19,20 @@ export default function Matches() {
   const { hydrated, matchedIds, chats } = useApp();
   const [openId, setOpenId] = useState<string | null>(null);
 
+  // Deep-link support: /matches?open=c3 opens that conversation directly
+  // (used by the match modal and activity invites).
+  useEffect(() => {
+    if (!hydrated) return;
+    const id = new URLSearchParams(window.location.search).get("open");
+    if (id && matchedIds.includes(id)) setOpenId(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
+
   if (!hydrated) return <div className="px-4 pt-6 text-cream/50">Loading…</div>;
 
   const matches = COUPLES.filter((c) => matchedIds.includes(c.id));
+  const fresh = matches.filter((c) => (chats[c.id]?.length ?? 0) === 0);
+  const convos = matches.filter((c) => (chats[c.id]?.length ?? 0) > 0);
   const openCouple = COUPLES.find((c) => c.id === openId) ?? null;
 
   return (
@@ -44,49 +61,90 @@ export default function Matches() {
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
-          {matches.map((c, i) => {
-            const thread = chats[c.id] ?? [];
-            const last = thread[thread.length - 1];
-            return (
-              <motion.button
-                key={c.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                onClick={() => setOpenId(c.id)}
-                className="flex w-full items-center gap-4 rounded-3xl border border-white/10 bg-ink-card p-3 text-left transition-colors hover:bg-white/[0.05]"
-              >
-                <CoupleAvatar
-                  gradient={c.gradient}
-                  partnerA={c.partnerA}
-                  partnerB={c.partnerB}
-                  variant="initials"
-                  className="h-16 w-16 shrink-0"
-                  rounded="rounded-2xl"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate font-display text-lg font-semibold">
+        <>
+          {/* new matches rail */}
+          {fresh.length > 0 && (
+            <section className="mb-6">
+              <p className="label mb-3">New matches</p>
+              <div className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4">
+                {fresh.map((c, i) => (
+                  <motion.button
+                    key={c.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    onClick={() => setOpenId(c.id)}
+                    className="flex w-[4.5rem] shrink-0 flex-col items-center gap-1.5"
+                  >
+                    <span className="rounded-[1.35rem] bg-clink-gradient p-[2.5px] shadow-glow-soft">
+                      <CoupleAvatar
+                        gradient={c.gradient}
+                        partnerA={c.partnerA}
+                        partnerB={c.partnerB}
+                        variant="initials"
+                        className="h-16 w-16"
+                        rounded="rounded-[1.2rem]"
+                      />
+                    </span>
+                    <span className="w-full truncate text-center text-xs text-cream/70">
                       {c.partnerA} & {c.partnerB}
-                    </p>
-                    {c.verified && (
-                      <BadgeCheck className="h-4 w-4 shrink-0 text-blush-300" />
-                    )}
-                  </div>
-                  <p className="truncate text-sm text-cream/55">
-                    {last
-                      ? `${last.from === "us" ? "You: " : ""}${last.text}`
-                      : "Say hi and break the ice"}
-                  </p>
-                </div>
-                {!last && (
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blush-500 shadow-glow-soft" />
-                )}
-              </motion.button>
-            );
-          })}
-        </div>
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* conversations */}
+          {convos.length > 0 && (
+            <section>
+              {fresh.length > 0 && <p className="label mb-3">Conversations</p>}
+              <div className="space-y-3">
+                {convos.map((c, i) => {
+                  const thread = chats[c.id] ?? [];
+                  const last = thread[thread.length - 1];
+                  return (
+                    <motion.button
+                      key={c.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.04 }}
+                      onClick={() => setOpenId(c.id)}
+                      className="flex w-full items-center gap-4 rounded-3xl border border-white/10 bg-ink-card p-3 text-left transition-colors hover:bg-white/[0.05]"
+                    >
+                      <CoupleAvatar
+                        gradient={c.gradient}
+                        partnerA={c.partnerA}
+                        partnerB={c.partnerB}
+                        variant="initials"
+                        className="h-16 w-16 shrink-0"
+                        rounded="rounded-2xl"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <p className="truncate font-display text-lg font-semibold">
+                            {c.partnerA} & {c.partnerB}
+                          </p>
+                          {c.verified && (
+                            <BadgeCheck className="h-4 w-4 shrink-0 text-blush-300" />
+                          )}
+                        </div>
+                        <p className="truncate text-sm text-cream/55">
+                          {last
+                            ? `${last.from === "us" ? "You: " : ""}${last.text}`
+                            : "Say hi and break the ice"}
+                        </p>
+                      </div>
+                      {last?.from === "them" && (
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blush-500 shadow-glow-soft" />
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
       )}
 
       <AnimatePresence>
@@ -110,22 +168,33 @@ function ChatPanel({
   onClose: () => void;
 }) {
   const couple = COUPLES.find((c) => c.id === coupleId)!;
-  const { chats, sendMessage } = useApp();
+  const { chats, sendMessage, drafts, setDraft } = useApp();
   const thread = chats[coupleId] ?? [];
-  const [text, setText] = useState("");
+  // Start from any saved draft (icebreaker taps and activity invites land here).
+  const [text, setText] = useState(() => drafts[coupleId] ?? "");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [thread.length]);
+
+  const updateText = (v: string) => {
+    setText(v);
+    setDraft(coupleId, v); // drafts survive closing the chat
+  };
 
   const send = () => {
     const t = text.trim();
     if (!t) return;
-    sendMessage(coupleId, t);
+    sendMessage(coupleId, t); // clears the stored draft
     setText("");
     inputRef.current?.focus();
   };
 
   // Icebreakers DON'T send — they prefill the box so you can edit, then send.
   const useIcebreaker = (ib: string) => {
-    setText(ib);
+    updateText(ib);
     inputRef.current?.focus();
   };
 
@@ -200,6 +269,7 @@ function ChatPanel({
             </div>
           </motion.div>
         ))}
+        <div ref={endRef} />
       </div>
 
       {/* icebreaker suggestions — tap to prefill the message box (never auto-send) */}
@@ -221,11 +291,11 @@ function ChatPanel({
         </div>
       </div>
 
-      <div className="flex items-end gap-2 px-4 pb-6 pt-1">
+      <div className="flex items-end gap-2 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-1">
         <textarea
           ref={inputRef}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => updateText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();

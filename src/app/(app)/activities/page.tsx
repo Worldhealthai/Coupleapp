@@ -2,27 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Bookmark,
-  Clock3,
-  RefreshCw,
-  Sparkles,
-  Palette,
-  Utensils,
-  Mountain,
-  Dices,
-  Wine,
-  Flower2,
-  Disc3,
-  Plane,
-  type LucideIcon,
-} from "lucide-react";
+import { Bookmark, ChevronRight, Clock3, RefreshCw, Sparkles } from "lucide-react";
 import { ACTIVITIES, ICEBREAKERS } from "@/lib/data";
+import type { Activity } from "@/lib/types";
 import { useApp } from "@/lib/store";
+import { useToasts } from "@/lib/toast";
+import { categoryIcon } from "@/components/activityIcons";
+import { ActivitySheet } from "@/components/ActivitySheet";
 import { clsx } from "@/lib/clsx";
 
 const CATEGORIES = [
   "All",
+  "Saved",
   "Date Night",
   "Foodie",
   "Outdoors",
@@ -31,22 +22,13 @@ const CATEGORIES = [
   "Wellness",
 ];
 
-const CAT_ICON: Record<string, LucideIcon> = {
-  "Date Night": Palette,
-  Foodie: Utensils,
-  Outdoors: Mountain,
-  "Game Night": Dices,
-  "Night Out": Wine,
-  Wellness: Flower2,
-  Culture: Disc3,
-  Travel: Plane,
-};
-
 export default function Activities() {
   const { hydrated, savedActivityIds, toggleSavedActivity } = useApp();
+  const pushToast = useToasts((s) => s.push);
   const [cat, setCat] = useState("All");
   const [iceIdx, setIceIdx] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [openActivity, setOpenActivity] = useState<Activity | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -57,7 +39,11 @@ export default function Activities() {
   if (!hydrated) return <div className="px-4 pt-6 text-cream/50">Loading…</div>;
 
   const list =
-    cat === "All" ? ACTIVITIES : ACTIVITIES.filter((a) => a.category === cat);
+    cat === "All"
+      ? ACTIVITIES
+      : cat === "Saved"
+        ? ACTIVITIES.filter((a) => savedActivityIds.includes(a.id))
+        : ACTIVITIES.filter((a) => a.category === cat);
 
   return (
     <div className="px-4">
@@ -104,23 +90,36 @@ export default function Activities() {
               cat === c && "chip-active"
             )}
           >
-            {c}
+            {c === "Saved" ? `Saved${savedActivityIds.length ? ` · ${savedActivityIds.length}` : ""}` : c}
           </button>
         ))}
       </div>
+
+      {list.length === 0 && (
+        <div className="rounded-4xl border border-white/10 bg-ink-card p-8 text-center">
+          <Bookmark className="mx-auto h-7 w-7 text-cream/40" />
+          <p className="mt-3 font-display text-lg font-semibold">
+            Nothing saved yet
+          </p>
+          <p className="mt-1 text-sm text-cream/55">
+            Tap the bookmark on any plan to keep it here.
+          </p>
+        </div>
+      )}
 
       {/* activities grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {list.map((a, i) => {
           const saved = savedActivityIds.includes(a.id);
-          const Icon = CAT_ICON[a.category] ?? Sparkles;
+          const Icon = categoryIcon(a.category);
           return (
-            <motion.div
+            <motion.button
               key={a.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03 }}
-              className="overflow-hidden rounded-4xl border border-white/10 bg-ink-card"
+              onClick={() => setOpenActivity(a)}
+              className="overflow-hidden rounded-4xl border border-white/10 bg-ink-card text-left transition-colors hover:border-white/20 active:scale-[0.99]"
             >
               <div
                 className={clsx(
@@ -131,8 +130,21 @@ export default function Activities() {
                 <span className="relative z-10 flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur-sm">
                   <Icon className="h-5 w-5" />
                 </span>
-                <button
-                  onClick={() => toggleSavedActivity(a.id)}
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleSavedActivity(a.id);
+                    pushToast(saved ? "Removed from saved plans" : "Saved to your plans");
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      toggleSavedActivity(a.id);
+                    }
+                  }}
                   className={clsx(
                     "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full backdrop-blur transition-colors",
                     saved ? "bg-white text-blush-600" : "bg-black/25 text-white"
@@ -143,7 +155,7 @@ export default function Activities() {
                     className="h-4 w-4"
                     fill={saved ? "currentColor" : "none"}
                   />
-                </button>
+                </span>
               </div>
               <div className="p-4">
                 <div className="flex items-center gap-2 text-xs text-cream/50">
@@ -155,15 +167,23 @@ export default function Activities() {
                     {a.duration}
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-lg font-semibold leading-tight">
-                  {a.title}
-                </h3>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <h3 className="font-display text-lg font-semibold leading-tight">
+                    {a.title}
+                  </h3>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-cream/35" />
+                </div>
                 <p className="mt-1 text-sm text-cream/60">{a.blurb}</p>
               </div>
-            </motion.div>
+            </motion.button>
           );
         })}
       </div>
+
+      <ActivitySheet
+        activity={openActivity}
+        onClose={() => setOpenActivity(null)}
+      />
     </div>
   );
 }

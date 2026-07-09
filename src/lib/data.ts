@@ -1,4 +1,4 @@
-import type { Activity, Badge, Couple, Vibe, VibeType } from "./types";
+import type { Activity, Badge, Couple, Testimonial, Vibe, VibeType } from "./types";
 
 export const VIBES: Vibe[] = [
   {
@@ -274,7 +274,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🎨",
     duration: "2 hrs",
     vibe: "Creative",
-    blurb: "Two couples, four canvases, one bottle you have to guess. Loser cleans the brushes.",
+    blurb:
+      "Two couples, four canvases, one bottle you have to guess. Loser cleans the brushes.",
+    details:
+      "Everyone gets a canvas and a mystery bottle wrapped in foil. Paint the label you imagine, then taste and guess what it actually is. Closest guess picks the playlist for the rest of the night — the furthest handles brush duty.",
+    perfectFor: "Breaking the ice without small talk",
+    budget: "$$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-indigo",
   },
   {
@@ -284,7 +290,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🌮",
     duration: "3 hrs",
     vibe: "Playful",
-    blurb: "Five spots, secret scorecards, and a very serious debate about the best al pastor in town.",
+    blurb:
+      "Five spots, secret scorecards, and a very serious debate about the best al pastor in town.",
+    details:
+      "Pick five taquerias within walking distance. Everyone scores each stop in secret — salsa, tortilla, value — and the scores only get revealed over the final round. Winning couple chooses the next crawl's cuisine.",
+    perfectFor: "Competitive foodies",
+    budget: "$",
+    groupSize: "2–3 couples",
     gradient: "bg-portrait-ember",
   },
   {
@@ -294,7 +306,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🌄",
     duration: "Half day",
     vibe: "Adventurous",
-    blurb: "An easy trail to a lookout, a shared spread at the top, and photos you'll actually keep.",
+    blurb:
+      "An easy trail to a lookout, a shared spread at the top, and photos you'll actually keep.",
+    details:
+      "Meet an hour before sunset at an easy lookout trail. Split the picnic list — one couple brings the board, the other brings the drinks. The golden light does the rest of the work for you.",
+    perfectFor: "First meetups that don't feel like interviews",
+    budget: "$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-sage",
   },
   {
@@ -304,7 +322,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🧠",
     duration: "2 hrs",
     vibe: "Competitive",
-    blurb: "Team up (or face off) at the neighborhood trivia night. Winners get bragging rights for a week.",
+    blurb:
+      "Team up (or face off) at the neighborhood trivia night. Winners get bragging rights for a week.",
+    details:
+      "Join as one four-person team or face off two-versus-two. Six rounds, one high-stakes wager question, and a standing reservation at the same table every week — the easiest recurring plan you'll ever make.",
+    perfectFor: "Regular plans that actually stick",
+    budget: "$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-bronze",
   },
   {
@@ -314,7 +338,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🍸",
     duration: "Evening",
     vibe: "Elevated",
-    blurb: "Skyline views, a signature drink each, and no agenda except good conversation.",
+    blurb:
+      "Skyline views, a signature drink each, and no agenda except good conversation.",
+    details:
+      "Book the golden-hour slot and let everyone order the house signature. One rule: phones stay face-down until the skyline lights come on. Dress up a little — it changes the whole night.",
+    perfectFor: "Date-night energy, doubled",
+    budget: "$$$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-dusk",
   },
   {
@@ -324,7 +354,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🧘",
     duration: "Morning",
     vibe: "Chill",
-    blurb: "A slow flow followed by matcha and the farmers market. The wholesome double date.",
+    blurb:
+      "A slow flow followed by matcha and the farmers market. The wholesome double date.",
+    details:
+      "A 60-minute slow flow, then matcha and pastries at the market next door. Zero pressure, plenty of talking time, and you're home by noon feeling like slightly better people.",
+    perfectFor: "Early risers & recharge weekends",
+    budget: "$$",
+    groupSize: "2–4 couples",
     gradient: "bg-portrait-slate",
   },
   {
@@ -334,7 +370,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🎶",
     duration: "Evening",
     vibe: "Cozy",
-    blurb: "Everyone brings one record. Order the whole small-plates menu. Argue about B-sides.",
+    blurb:
+      "Everyone brings one record. Order the whole small-plates menu. Argue about B-sides.",
+    details:
+      "Each couple brings one record that means something to them — and one they're a little embarrassed by. The small plates keep coming, the B-side debate never ends, and someone always leaves with a new favorite album.",
+    perfectFor: "Cozy nights with good banter",
+    budget: "$$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-rose",
   },
   {
@@ -344,7 +386,13 @@ export const ACTIVITIES: Activity[] = [
     emoji: "🚐",
     duration: "Weekend",
     vibe: "Adventurous",
-    blurb: "Split an Airbnb, split the driving, split the snacks. A low-stakes trip to test the friendship.",
+    blurb:
+      "Split an Airbnb, split the driving, split the snacks. A low-stakes trip to test the friendship.",
+    details:
+      "Pick a town two hours away, split a place, and divide the jobs — drivers, DJs, dinner crew. It's the friendship stress test, in the best possible way. If you survive the group grocery run, you're friends for life.",
+    perfectFor: "Couples ready to level up the friendship",
+    budget: "$$$",
+    groupSize: "2 couples",
     gradient: "bg-portrait-clay",
   },
 ];
@@ -367,6 +415,30 @@ export const ICEBREAKERS: string[] = [
   "What's the best double date you've ever been on?",
   "Who's the planner and who's the 'let's just wing it' one?",
   "First round's on us — what are you two drinking?",
+];
+
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    quote:
+      "We matched with another couple in our first week — three hikes later it feels like we've known them for years.",
+    names: "Maya & Jordan",
+    city: "Austin, TX",
+    gradient: "bg-portrait-rose",
+  },
+  {
+    quote:
+      "Our calendar went from 'someday we should…' to actual reservations. The icebreakers genuinely do half the work.",
+    names: "Lena & Marco",
+    city: "Austin, TX",
+    gradient: "bg-portrait-ember",
+  },
+  {
+    quote:
+      "As transplants, this cracked the code. Two taps, one rooftop, and suddenly we had people to split a tasting menu with.",
+    names: "Isabel & Kai",
+    city: "Austin, TX",
+    gradient: "bg-portrait-slate",
+  },
 ];
 
 // Pre-seeded chat threads so Matches feels alive from the first open.

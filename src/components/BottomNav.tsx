@@ -18,7 +18,7 @@ export function BottomNav() {
   const matchCount = useApp((s) => s.matchedIds.length);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-5 pt-2">
+    <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2">
       <div className="mx-auto flex max-w-md items-center justify-around rounded-full border border-white/10 bg-ink-card/85 px-2 py-2 shadow-card backdrop-blur-xl">
         {items.map((it) => {
           const active = pathname === it.href;
